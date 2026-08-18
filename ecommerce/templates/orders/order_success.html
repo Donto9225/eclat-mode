@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Commande confirmée{% endblock %}
+
+{% block content %}
+    <h2>Merci {{ order.full_name }} !</h2>
+    <p>Ta commande #{{ order.id }} a été enregistrée.</p>
+    <p>Total : {{ order.total|floatformat:0 }} FCFA</p>
+    <p>Statut : {{ order.get_status_display }}</p>
+
+
+
+{% endblock %}

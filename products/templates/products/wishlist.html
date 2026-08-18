@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Mes favoris{% endblock %}
+
+{% block content %}
+    <h2>Mes favoris</h2>
+    <div class="product-grid">
+    {% for item in items %}
+        <article>
+            <h3><a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a></h3>
+            <p>{{ item.product.price }} FCFA</p>
+        </article>
+    {% empty %}
+        <p>Aucun favori pour le moment.</p>
+    {% endfor %}
+    </div>
+{% endblock %}

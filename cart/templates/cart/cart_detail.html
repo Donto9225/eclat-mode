@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Mon panier — Éclat Mode{% endblock %}
+
+{% block content %}
+    <h2 style="padding:16px 0;">Panier</h2>
+
+    {% if cart %}
+    <div style="display:grid; grid-template-columns:2fr 1fr; gap:20px; align-items:start;">
+        <div style="background:white; border-radius:var(--radius);">
+            {% for item in cart %}
+            <div class="cart-row">
+                <div class="thumb">
+                    {% if item.product.image %}<img src="{{ item.product.image.url }}" alt=""> {% endif %}
+                </div>
+                <div class="grow">
+                    <strong>{{ item.product.name }}</strong>
+                    <p style="color:#565959; font-size:13px;">{{ item.price }} FCFA / unité</p>
+                    <a href="{% url 'cart_remove' item.product.id %}" style="color:var(--link); font-size:13px;">Supprimer</a>
+                </div>
+                <form action="{% url 'cart_update' item.product.id %}" method="post" style="display:flex; gap:6px;">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="0" style="width:60px;">
+                    <button type="submit" class="btn btn-outline" style="padding:6px 12px;">OK</button>
+                </form>
+                <strong style="width:110px; text-align:right;">{{ item.subtotal }} FCFA</strong>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-summary">
+            <div class="summary-total">
+                <span>Total</span>
+                <span>{{ cart.total|floatformat:0 }} FCFA</span>
+            </div>
+            <a href="{% url 'checkout' %}" class="btn btn-buy btn-block">Passer la commande</a>
+        </div>
+    </div>
+    {% else %}
+        <p style="text-align:center; padding:60px 0; color:#565959;">Ton panier est vide.</p>
+    {% endif %}
+{% endblock %}

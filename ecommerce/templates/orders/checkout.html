@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Finaliser la commande{% endblock %}
+
+{% block content %}
+    <h2>Finaliser la commande</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <p><input type="text" name="full_name" placeholder="Nom complet" required></p>
+        <p><input type="email" name="email" placeholder="Email" required value="{{ request.user.email }}"></p>
+        <p><input type="text" name="address" placeholder="Adresse" required></p>
+        <p><input type="text" name="city" placeholder="Ville" required></p>
+        <p><input type="tel" name="phone" placeholder="Téléphone"></p>
+
+        <h3>Récapitulatif</h3>
+        {% for item in cart %}
+            <p>{{ item.quantity }} x {{ item.product.name }} = {{ item.subtotal }} FCFA</p>
+        {% endfor %}
+        <p><strong>Total : {{ cart.total|floatformat:0 }} FCFA</strong></p>
+
+        <button type="submit">Valider la commande</button>
+    </form>
+{% endblock %}

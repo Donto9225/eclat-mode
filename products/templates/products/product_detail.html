@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Éclat Mode{% endblock %}
+
+{% block content %}
+
+<div class="product-detail">
+    <div class="thumb-main">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% endif %}
+    </div>
+
+    <div>
+        <span style="font-size:12px; color:#565959;">{{ product.category.name }}</span>
+        <h1 style="font-size:22px; font-weight:500; margin:4px 0 12px;">{{ product.name }}</h1>
+        <p style="color:#333; border-top:1px solid var(--line); padding-top:12px;">{{ product.description }}</p>
+    </div>
+
+    <div class="buy-box">
+        <p class="price">{{ product.price }}</p>
+        {% if product.stock > 0 %}
+            <p style="color:#007600; font-size:13px; margin-bottom:12px;">En stock</p>
+        {% else %}
+            <p style="color:var(--price); font-size:13px; margin-bottom:12px;">Rupture de stock</p>
+        {% endif %}
+
+        {% if product.stock > 0 %}
+        <form action="{% url 'cart_add' product.id %}" method="post">
+            {% csrf_token %}
+            <div class="form-field">
+                <label>Quantité</label>
+                <input type="number" name="quantity" value="1" min="1">
+            </div>
+            <button type="submit" class="btn btn-buy btn-block">Ajouter au panier</button>
+        </form>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <form action="{% url 'wishlist_toggle' product.id %}" method="post" style="margin-top:10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-block">♡ Ajouter aux favoris</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div style="background:white; padding:20px; border-radius:var(--radius); margin-top:20px;">
+    <h3 style="font-size:17px; margin-bottom:14px;">Avis clients</h3>
+    {% for review in product.reviews.all %}
+        <div style="border-bottom:1px solid var(--line); padding:10px 0;">
+            <strong>{{ review.rating }}★</strong> — {{ review.user.username }}
+            <p style="color:#565959; margin-top:4px;">{{ review.comment }}</p>
+        </div>
+    {% empty %}
+        <p style="color:#565959;">Aucun avis pour le moment.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <form action="{% url 'add_review' product.id %}" method="post" style="margin-top:16px; max-width:400px;">
+        {% csrf_token %}
+        <div class="form-field">
+            <label>Note</label>
+            <select name="rating">
+                <option value="5">5 étoiles</option>
+                <option value="4">4 étoiles</option>
+                <option value="3">3 étoiles</option>
+                <option value="2">2 étoiles</option>
+                <option value="1">1 étoile</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label>Commentaire</label>
+            <textarea name="comment" rows="3" placeholder="Ton avis..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-buy">Publier l'avis</button>
+    </form>
+    {% endif %}
+</div>
+
+{% endblock %}

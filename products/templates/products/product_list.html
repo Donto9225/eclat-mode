@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Produits — Éclat Mode{% endblock %}
+
+{% block content %}
+
+<div class="page-wrap">
+
+    <aside class="sidebar">
+        <h4>Catégories</h4>
+        <ul>
+            <li><a href="{% url 'product_list' %}" class="{% if not category %}active{% endif %}">Toutes les catégories</a></li>
+            {% for cat in categories %}
+                <li><a href="{% url 'product_by_category' cat.id %}" class="{% if category.id == cat.id %}active{% endif %}">{{ cat.name }}</a></li>
+            {% endfor %}
+        </ul>
+
+        <h4 style="margin-top:20px;">Disponibilité</h4>
+        <form method="get">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px;">
+                <input type="checkbox" name="in_stock" value="1" onchange="this.form.submit()" {% if in_stock_only %}checked{% endif %} style="width:auto;">
+                En stock uniquement
+            </label>
+        </form>
+    </aside>
+
+    <div class="main-col">
+
+        <div class="results-bar">
+            <span>
+                {% if category %}Résultats dans « {{ category.name }} »{% elif query %}Résultats pour « {{ query }} »{% else %}Tous les produits{% endif %}
+            </span>
+            <form method="get">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
+                <label>Trier par :
+                    <select name="sort" onchange="this.form.submit()">
+                        <option value="">Pertinence</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Prix croissant</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Prix décroissant</option>
+                        <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Plus récent</option>
+                    </select>
+                </label>
+            </form>
+        </div>
+
+        <div class="product-grid">
+        {% for product in page_obj %}
+            <a href="{% url 'product_detail' product.id %}" class="product-card">
+                <div class="thumb {% if not product.image %}empty{% endif %}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        Pas d'image
+                    {% endif %}
+                </div>
+                <span class="cat">{{ product.category.name }}</span>
+                <h3>{{ product.name }}</h3>
+                <span class="price">{{ product.price }}</span>
+                {% if product.stock == 0 %}
+                    <span class="badge-stock">Rupture de stock</span>
+                {% endif %}
+            </a>
+        {% empty %}
+            <p>Aucun produit disponible.</p>
+        {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">← Précédent</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Suivant →</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

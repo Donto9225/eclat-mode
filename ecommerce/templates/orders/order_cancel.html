@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Paiement annulé{% endblock %}
+
+{% block content %}
+    <h2>Paiement annulé</h2>
+    <p>Ta commande #{{ order.id }} n'a pas été payée.</p>
+    <a href="{% url 'cart_detail' %}">Retour au panier</a>
+{% endblock %}

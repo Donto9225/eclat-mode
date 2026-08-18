@@ -11,7 +11,7 @@ from .models import Category, Product, Review, Wishlist
 
 def product_list(request):
 
-    products = Product.objects.all()
+    products = Product.objects.all().order_by('-created_at')
     categories = Category.objects.all()
 
     query = request.GET.get('q')
@@ -69,9 +69,7 @@ def product_by_category(request, category_id):
         id=category_id
     )
 
-    products = Product.objects.filter(
-        category=category
-    )
+    products = Product.objects.filter(category=category).order_by('-created_at')
 
     categories = Category.objects.all()
 

@@ -10,10 +10,11 @@ urlpatterns = [
     path('cart/', include('cart.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
     path('orders/', include('orders.urls')),
+    path('', include('products.urls')),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
+        document_root=settings.MEDIA_ROOT,
+        )

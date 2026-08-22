@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord — Éclat Mode{% endblock %}
+
+{% block content %}
+<h2 style="padding:16px 0;">Tableau de bord</h2>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <p style="color:#565959; font-size:13px;">Ventes aujourd'hui</p>
+        <p style="font-size:24px; font-weight:700;">{{ sales_today|floatformat:0 }} FCFA</p>
+        <p style="color:#565959; font-size:12px;">{{ orders_today_count }} commande(s)</p>
+    </div>
+
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <p style="color:#565959; font-size:13px;">Commandes payées (total)</p>
+        <p style="font-size:24px; font-weight:700;">{{ total_orders }}</p>
+    </div>
+
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <p style="color:#565959; font-size:13px;">Produits au catalogue</p>
+        <p style="font-size:24px; font-weight:700;">{{ total_products }}</p>
+    </div>
+
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <p style="color:#565959; font-size:13px;">Clients inscrits</p>
+        <p style="font-size:24px; font-weight:700;">{{ total_customers }}</p>
+    </div>
+
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <p style="color:#565959; font-size:13px;">Produits épuisés</p>
+        <p style="font-size:24px; font-weight:700; color:#B12704;">{{ out_of_stock_count }}</p>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <h3 style="font-size:16px; margin-bottom:14px;">Stock faible (≤ 5)</h3>
+        {% for product in low_stock_products %}
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee;">
+                <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                <span style="color:#B12704; font-weight:700;">{{ product.stock }} restant(s)</span>
+            </div>
+        {% empty %}
+            <p style="color:#565959;">Aucun produit en stock faible.</p>
+        {% endfor %}
+    </div>
+
+    <div style="background:white; border-radius:6px; padding:20px;">
+        <h3 style="font-size:16px; margin-bottom:14px;">Dernières commandes</h3>
+        {% for order in recent_orders %}
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; font-size:13px;">
+                <span>#{{ order.id }} — {{ order.full_name }}</span>
+                <span>{{ order.total|floatformat:0 }} FCFA — {{ order.get_status_display }}</span>
+            </div>
+        {% empty %}
+            <p style="color:#565959;">Aucune commande pour le moment.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

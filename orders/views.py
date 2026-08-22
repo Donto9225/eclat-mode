@@ -6,7 +6,11 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
-
+from datetime import date
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.models import User
+from django.db.models import Sum, F
+from products.models import Product
 from cart.cart import Cart
 from .models import Order, OrderItem
 
@@ -139,3 +143,30 @@ def stripe_webhook(request):
                 pass
 
     return HttpResponse(status=200)
+
+@staff_member_required
+def dashboard(request):
+    today = date.today()
+
+    orders_today = Order.objects.filter(created_at__date=today, status=Order.STATUS_PAID)
+    sales_today = sum(order.total for order in orders_today)
+
+    total_orders = Order.objects.filter(status=Order.STATUS_PAID).count()
+    total_products = Product.objects.count()
+    total_customers = User.objects.filter(is_staff=False).count()
+
+    low_stock_products = Product.objects.filter(stock__lte=5, stock__gt=0).order_by('stock')[:10]
+    out_of_stock_products = Product.objects.filter(stock=0)
+
+    recent_orders = Order.objects.all().order_by('-created_at')[:10]
+
+    return render(request, 'orders/dashboard.html', {
+        'sales_today': sales_today,
+        'orders_today_count': orders_today.count(),
+        'total_orders': total_orders,
+        'total_products': total_products,
+        'total_customers': total_customers,
+        'low_stock_products': low_stock_products,
+        'out_of_stock_count': out_of_stock_products.count(),
+        'recent_orders': recent_orders,
+    })

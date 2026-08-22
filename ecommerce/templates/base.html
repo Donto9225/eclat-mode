@@ -30,6 +30,9 @@
                 {% else %}
                     <a href="{% url 'login' %}">Connexion</a>
                 {% endif %}
+                {% if user.is_staff %}
+                    <a href="{% url 'dashboard' %}">📊 Dashboard</a>
+              {% endif %}
                 <a href="{% url 'cart_detail' %}" class="cart-link">
                     Panier
                     {% if cart_item_count %}<span class="cart-badge">{{ cart_item_count }}</span>{% endif %}

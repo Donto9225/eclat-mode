@@ -8,4 +8,5 @@ urlpatterns = [
     path(
         'webhook/', views.stripe_webhook, name='stripe_webhook'
     ),
+    path('dashboard/', views.dashboard, name='dashboard'),
     ]

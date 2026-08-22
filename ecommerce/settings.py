@@ -2,29 +2,29 @@
 Django settings for ecommerce project.
 """
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
 
 load_dotenv(override=True)
 
-from pathlib import Path
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('SECRET_KEY')
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '').split(',')
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 
 
+# Cloudinary doit impérativement être placé AVANT staticfiles
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'cloudinary_storage',  # <--- Placé avant staticfiles
     'django.contrib.staticfiles',
-    'cloudinary_storage',
-    'cloudinary',
+    'cloudinary',          # <--- Ajouté ici
     'products',
     'cart',
     'orders',
@@ -63,7 +63,6 @@ WSGI_APPLICATION = 'ecommerce.wsgi.application'
 
 
 # Database
-
 DATABASE_URL = os.environ.get('DATABASE_URL')
 if not DATABASE_URL:
     DATABASE_URL = (
@@ -102,7 +101,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# --- Un seul bloc STORAGES, définitif ---
+# Compatibilité toutes versions Django pour Cloudinary
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
@@ -112,7 +113,7 @@ STORAGES = {
     },
 }
 
-# --- Identifiants Cloudinary (à mettre dans .env / variables Railway) ---
+# Identifiants Cloudinary issus des variables d'environnement
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME'),
     'API_KEY': os.environ.get('CLOUDINARY_API_KEY'),
@@ -124,9 +125,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_REDIRECT_URL = 'product_list'
 LOGOUT_REDIRECT_URL = 'product_list'
 LOGIN_URL = 'login'
+
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
 STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY')
 STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
+
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'noreply@eclatmode.com'
 

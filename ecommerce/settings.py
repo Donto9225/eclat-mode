@@ -30,6 +30,12 @@ INSTALLED_APPS = [
     'orders',
 ]
 
+ALLOWED_HOSTS = [
+    'web-production-a0807.up.railway.app',
+    'localhost',
+    '127.0.0.1',
+]
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -83,6 +89,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://web-production-a0807.up.railway.app',
+]
 
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
